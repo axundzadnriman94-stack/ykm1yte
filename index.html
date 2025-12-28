@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>ykm1yte Recorder</title>
+<style>
+body{background:black;color:#0ff;font-family:sans-serif;text-align:center;padding:40px;}
+button,select{padding:10px;margin:5px;font-size:16px;}
+</style>
+</head>
+<body>
+
+<h1>ykm1yte abone olun!</h1>
+
+<label>FPS:</label>
+<select id="fps">
+<option>10</option><option>20</option><option>30</option>
+<option>40</option><option>50</option><option selected>60</option>
+<option>70</option><option>80</option><option>90</option>
+<option>100</option><option>110</option><option>120</option>
+</select>
+
+<label>Kalite:</label>
+<select id="quality">
+<option value="2500000">Low</option>
+<option value="5000000" selected>Normal</option>
+<option value="8000000">High</option>
+</select>
+
+<br><br>
+<button onclick="startRecording()">🎥 Başlat</button>
+<button onclick="stopRecording()">⛔ Durdur</button>
+
+<script>
+let recorder, chunks=[];
+async function startRecording(){
+  const fps=document.getElementById('fps').value;
+  const bitrate=document.getElementById('quality').value;
+  const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:fps},audio:true});
+  recorder=new MediaRecorder(stream,{mimeType:"video/webm",videoBitsPerSecond:bitrate});
+  chunks=[];
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.start();
+}
+function stopRecording(){
+  recorder.stop();
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:'video/webm'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='ykm1yte.webm';
+    a.click();
+  }
+}
+</script>
+
+</body>
+</html>
